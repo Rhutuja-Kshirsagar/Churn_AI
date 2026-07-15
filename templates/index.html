@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChurnScope · Telecom Retention Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <path d="M2 20 L2 14 M8 20 L8 9 M14 20 L14 4 M20 20 L20 11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">ChurnScope</span>
+        <span class="brand-sub">Retention Intelligence</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-label">Menu</span>
+      <a href="#predict" class="nav-item active" data-section="predict">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M3 10h4l2-6 4 12 2-6h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Risk Predictor
+      </a>
+      <a href="#insights" class="nav-item" data-section="insights">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M4 16V9M10 16V4M16 16v-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Result Panel
+      </a>
+      <a href="#model" class="nav-item" data-section="model">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M10 6.5v3.5l2.3 2.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Model Info
+      </a>
+      <a href="#about" class="nav-item" data-section="about">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v4.2M10 6.8v.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        About Dataset
+      </a>
+
+      <span class="nav-label">System</span>
+      <div class="nav-item static">
+        <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/></svg>
+        API Status
+        <span class="status-chip online">● Online</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-row">Model v1.0 · scikit-learn</div>
+      <div class="sidebar-footer-row muted">Logistic Regression Pipeline</div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main-col">
+
+    <!-- ===== HEADER ===== -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+        <div class="breadcrumb">
+          <span>Dashboard</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-active">Customer Churn Predictor</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="date-chip">{{ now }}</div>
+        <div class="model-chip">
+          <span class="pulse-dot"></span>
+          Logistic Regression · Live Inference
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== CONTENT ===== -->
+    <main class="content">
+
+      <section class="page-intro">
+        <h1>Customer Churn Risk Predictor</h1>
+        <p>Enter a customer's profile, account, and billing details to score their probability of churn using the trained logistic regression pipeline.</p>
+      </section>
+
+      <div class="dashboard-grid">
+
+        <!-- FORM COLUMN -->
+        <section class="panel form-panel" id="predict">
+          <form id="churnForm">
+
+            <div class="form-group-card">
+              <div class="group-header">
+                <span class="group-index">01</span>
+                <h2>Customer Profile</h2>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label>Gender</label>
+                  <select name="gender" required>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Age</label>
+                  <input type="number" name="age" min="0" max="100" value="35" required>
+                </div>
+                <div class="field">
+                  <label>Married</label>
+                  <select name="married" required>
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Number of Dependents</label>
+                  <input type="number" name="dependents" min="0" max="10" value="0" required>
+                </div>
+                <div class="field field-wide">
+                  <label>City</label>
+                  <select name="city" required>
+                    {% for c in cities %}
+                    <option value="{{ c }}" {% if c == 'Los Angeles' %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group-card">
+              <div class="group-header">
+                <span class="group-index">02</span>
+                <h2>Account &amp; Engagement</h2>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label>Tenure (Months)</label>
+                  <input type="number" name="tenure" min="0" max="100" value="24" required>
+                </div>
+                <div class="field">
+                  <label>Number of Referrals</label>
+                  <input type="number" name="referrals" min="0" max="20" value="1" required>
+                </div>
+                <div class="field">
+                  <label>Contract</label>
+                  <select name="contract" required>
+                    <option value="Month-to-Month">Month-to-Month</option>
+                    <option value="One Year">One Year</option>
+                    <option value="Two Year">Two Year</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Offer</label>
+                  <select name="offer" required>
+                    <option value="No Offer">No Offer</option>
+                    <option value="Offer A">Offer A</option>
+                    <option value="Offer B">Offer B</option>
+                    <option value="Offer C">Offer C</option>
+                    <option value="Offer D">Offer D</option>
+                    <option value="Offer E">Offer E</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Paperless Billing</label>
+                  <select name="paperless_billing" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Payment Method</label>
+                  <select name="payment_method" required>
+                    <option value="Bank Withdrawal">Bank Withdrawal</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Mailed Check">Mailed Check</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group-card">
+              <div class="group-header">
+                <span class="group-index">03</span>
+                <h2>Services</h2>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label>Phone Service</label>
+                  <select name="phone_service" id="phoneService" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Multiple Lines</label>
+                  <select name="multiple_lines" required>
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Internet Service</label>
+                  <select name="internet_service" id="internetService" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Internet Type</label>
+                  <select name="internet_type" required>
+                    <option value="Fiber Optic">Fiber Optic</option>
+                    <option value="Cable">Cable</option>
+                    <option value="DSL">DSL</option>
+                    <option value="No Internet">No Internet</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Avg Monthly GB Download</label>
+                  <input type="number" name="gb_download" min="0" max="500" value="20" required>
+                </div>
+                <div class="field">
+                  <label>Avg Monthly Long Distance Charges ($)</label>
+                  <input type="number" step="0.01" name="long_distance" min="0" value="15.00" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group-card">
+              <div class="group-header">
+                <span class="group-index">04</span>
+                <h2>Billing</h2>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label>Monthly Charge ($)</label>
+                  <input type="number" step="0.01" name="monthly_charge" min="0" value="65.00" required>
+                </div>
+                <div class="field">
+                  <label>Total Charges ($)</label>
+                  <input type="number" step="0.01" name="total_charges" min="0" value="1560.00" required>
+                </div>
+                <div class="field">
+                  <label>Total Refunds ($)</label>
+                  <input type="number" step="0.01" name="total_refunds" min="0" value="0.00" required>
+                </div>
+                <div class="field">
+                  <label>Total Extra Data Charges ($)</label>
+                  <input type="number" step="0.01" name="extra_data_charges" min="0" value="0.00" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="reset" class="btn-secondary">Reset Fields</button>
+              <button type="submit" class="btn-primary" id="predictBtn">
+                <span>Run Prediction</span>
+                <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h11M10 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- RESULT COLUMN -->
+        <aside class="panel result-panel" id="insights">
+          <div class="result-header">
+            <span class="group-index">05</span>
+            <h2>Prediction Result</h2>
+          </div>
+
+          <div class="result-empty" id="resultEmpty">
+            <div class="empty-icon">
+              <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M24 16v10l6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <p>Fill in the customer details and run a prediction to see the churn risk score here.</p>
+          </div>
+
+          <div class="result-body" id="resultBody" style="display:none;">
+
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 220 130" class="gauge-svg">
+                <path d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="#1E293B" stroke-width="14" stroke-linecap="round"/>
+                <path id="gaugeArc" d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="#22D3EE" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 251" />
+              </svg>
+              <div class="gauge-value">
+                <span id="gaugePercent">0%</span>
+                <span class="gauge-caption">Churn Probability</span>
+              </div>
+            </div>
+
+            <div class="risk-badge" id="riskBadge">
+              <span class="risk-dot"></span>
+              <span id="riskLevelText">—</span> Risk
+            </div>
+
+            <div class="signal-bars" id="signalBars">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <div class="prob-split">
+              <div class="split-row">
+                <span class="split-label">Likely to churn</span>
+                <span class="split-value churn" id="churnVal">0%</span>
+              </div>
+              <div class="split-row">
+                <span class="split-label">Likely to stay</span>
+                <span class="split-value retain" id="retainVal">0%</span>
+              </div>
+            </div>
+
+            <div class="drivers-block">
+              <span class="drivers-title">Key Risk Drivers</span>
+              <ul id="driversList"></ul>
+            </div>
+          </div>
+
+          <div class="result-error" id="resultError" style="display:none;">
+            <p>Something went wrong while scoring this customer. Please check the inputs and try again.</p>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- MODEL INFO -->
+      <section class="panel info-panel" id="model">
+        <div class="group-header">
+          <span class="group-index">06</span>
+          <h2>Model Information</h2>
+        </div>
+        <div class="info-grid">
+          <div class="info-cell">
+            <span class="info-label">Algorithm</span>
+            <span class="info-value">Logistic Regression</span>
+          </div>
+          <div class="info-cell">
+            <span class="info-label">Pipeline</span>
+            <span class="info-value">StandardScaler + OneHotEncoder</span>
+          </div>
+          <div class="info-cell">
+            <span class="info-label">Input Features</span>
+            <span class="info-value">21</span>
+          </div>
+          <div class="info-cell">
+            <span class="info-label">Framework</span>
+            <span class="info-value">scikit-learn</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT DATASET -->
+      <section class="panel info-panel" id="about">
+        <div class="group-header">
+          <span class="group-index">07</span>
+          <h2>About the Dataset</h2>
+        </div>
+        <p class="about-text">
+          The model is trained on telecom customer records covering demographics, account tenure, service subscriptions,
+          and billing history across 83 California cities. It estimates the probability that a given customer will churn
+          based on patterns learned from historical customer outcomes.
+        </p>
+      </section>
+
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span class="brand-mark small">
+          <svg width="16" height="16" viewBox="0 0 26 26" fill="none">
+            <path d="M2 20 L2 14 M8 20 L8 9 M14 20 L14 4 M20 20 L20 11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        ChurnScope Dashboard · Built with Flask &amp; scikit-learn
+      </div>
+      <div class="footer-right">
+        Logistic Regression Pipeline · 21 input features · v1.0
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
